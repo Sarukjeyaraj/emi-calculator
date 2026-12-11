@@ -1,41 +1,40 @@
-# EMI Calculator
+# Loan EMI Calculator
 
-A responsive, accessible **Loan EMI Calculator** built with **React + TypeScript** and also exposed as a Shadow DOM **Web Component** (`<emi-calculator>`).
+A small, responsive loan EMI calculator built with React and TypeScript. You can use it either as a standard React component (`<EmiCalculator />`) or drop it into any page as a native `<emi-calculator>` web component.
 
-## Features
+## What it does
 
-- **Inputs**: Loan Amount, Annual Interest Rate (`% p.a.`), and Loan Tenure (with `Years` / `Months` toggle and synchronized sliders).
-- **Input Validation**: Real-time inline validation for empty, non-numeric, negative, zero, and out-of-range inputs (`aria-invalid` and `role="alert"`).
-- **Outputs**: Monthly EMI, Total Interest Payable, Total Payment (`Principal + Total Interest`), and a Principal vs. Interest breakdown bar.
-- **0% Interest Support**: Gracefully handles `0%` interest loans (`EMI = Principal / Months`) without division-by-zero errors.
-- **Web Component Support**: Registers `<emi-calculator>` via `customElements.define` using Shadow DOM for encapsulated styles.
+- **Loan Amount, Interest Rate, and Tenure inputs:** Type values directly or drag the sliders underneath. The loan amount box formats numbers with commas as you type (Indian numbering like `1,00,000` for INR, or standard grouping for USD/EUR/GBP), and the inputs only allow numbers—no letters, `e`, or special characters.
+- **Years or Months:** Switch the tenure between years and months at any time and the value converts automatically.
+- **Live validation:** Catches missing, zero, or out-of-range numbers right away and shows clear error messages under the input instead of breaking the calculation.
+- **Clear breakdown:** Shows your **Monthly EMI**, **Total Interest**, **Principal**, and **Total Payment**, along with a simple visual bar comparing principal vs. interest.
+- **0% interest support:** Works cleanly even if the interest rate is set to `0%` (`EMI = Principal / Months`).
+- **Responsive layout:** Adapts smoothly from desktop screens down to mobile phones.
 
-## EMI Formula
+## Limits & Validation
 
-For principal $P$, monthly interest rate $r = \frac{R}{12 \times 100}$, and tenure in months $n$:
+- **Loan Amount:** Between `1` and `1,00,00,00,000` (100 crore), defaulting to INR (`₹`)
+- **Interest Rate:** `0%` to `50%` per year
+- **Loan Tenure:** `1` month up to `50` years (`600` months), resolving to whole months
 
-$$\text{EMI} = \frac{P \cdot r \cdot (1 + r)^n}{(1 + r)^n - 1}$$
+## How EMI is calculated
 
-- When $R = 0$: $\text{EMI} = \frac{P}{n}$ and $\text{Total Interest} = 0$.
-- $\text{Total Payment} = \text{EMI} \times n$
-- $\text{Total Interest} = \text{Total Payment} - P$
+Using the standard reducing-balance formula:
 
-## Validation Rules
+```text
+EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
+```
 
-| Field | Rule |
-| --- | --- |
-| **Loan Amount** | Required, numeric, `> 0` and `<= 1,00,00,00,000` (100 crore) |
-| **Interest Rate** | Required, numeric, `0` to `50` (`% p.a.`) |
-| **Loan Tenure** | Required, numeric, `1` month to `50` years (`600` months); must resolve to a whole number of months |
+Where `P` is the loan amount, `r` is the monthly interest rate (`annualRate / 12 / 100`), and `n` is the number of monthly installments. When the rate is `0%`, it simply divides `P / n`.
 
-## Usage
+## Using it in your code
 
-### As a React Component
+### In React
 
 ```tsx
 import { EmiCalculator } from './components/EmiCalculator'
 
-export function App() {
+function App() {
   return (
     <EmiCalculator
       defaultAmount={50000}
@@ -50,7 +49,7 @@ export function App() {
 
 ### As a Web Component
 
-After `registerEmiCalculatorWebComponent()` runs (automatically called in `src/main.tsx`):
+`src/main.tsx` registers `<emi-calculator>` automatically via `registerEmiCalculatorWebComponent()`, so you can also embed it in HTML with attributes:
 
 ```html
 <emi-calculator
@@ -62,16 +61,15 @@ After `registerEmiCalculatorWebComponent()` runs (automatically called in `src/m
 ></emi-calculator>
 ```
 
-## Getting Started
+## Running locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-### Scripts
+Other helpful commands:
 
-- `npm run dev` — Start the Vite development server
-- `npm run build` — Type-check (`tsc -b`) and build for production
-- `npm run lint` — Run ESLint
-- `npm test` — Run unit tests (`tests/emi.test.ts`)
+- `npm run build` — Run TypeScript checks and build for production
+- `npm run lint` — Check code with ESLint
+- `npm test` — Run the unit tests in `tests/emi.test.ts`
