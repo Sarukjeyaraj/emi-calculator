@@ -1,75 +1,77 @@
-# React + TypeScript + Vite
+# EMI Calculator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive, accessible **Loan EMI Calculator** built with **React + TypeScript** and also exposed as a Shadow DOM **Web Component** (`<emi-calculator>`).
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Inputs**: Loan Amount, Annual Interest Rate (`% p.a.`), and Loan Tenure (with `Years` / `Months` toggle and synchronized sliders).
+- **Input Validation**: Real-time inline validation for empty, non-numeric, negative, zero, and out-of-range inputs (`aria-invalid` and `role="alert"`).
+- **Outputs**: Monthly EMI, Total Interest Payable, Total Payment (`Principal + Total Interest`), and a Principal vs. Interest breakdown bar.
+- **0% Interest Support**: Gracefully handles `0%` interest loans (`EMI = Principal / Months`) without division-by-zero errors.
+- **Web Component Support**: Registers `<emi-calculator>` via `customElements.define` using Shadow DOM for encapsulated styles.
 
-## React Compiler
+## EMI Formula
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+For principal $P$, monthly interest rate $r = \frac{R}{12 \times 100}$, and tenure in months $n$:
 
-## Expanding the ESLint configuration
+$$\text{EMI} = \frac{P \cdot r \cdot (1 + r)^n}{(1 + r)^n - 1}$$
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- When $R = 0$: $\text{EMI} = \frac{P}{n}$ and $\text{Total Interest} = 0$.
+- $\text{Total Payment} = \text{EMI} \times n$
+- $\text{Total Interest} = \text{Total Payment} - P$
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Validation Rules
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Field | Rule |
+| --- | --- |
+| **Loan Amount** | Required, numeric, `> 0` and `<= 1,00,00,00,000` (100 crore) |
+| **Interest Rate** | Required, numeric, `0` to `50` (`% p.a.`) |
+| **Loan Tenure** | Required, numeric, `1` month to `50` years (`600` months); must resolve to a whole number of months |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Usage
 
+### As a React Component
+
+```tsx
+import { EmiCalculator } from './components/EmiCalculator'
+
+export function App() {
+  return (
+    <EmiCalculator
+      defaultAmount={50000}
+      defaultRate={8.5}
+      defaultTenure={3}
+      defaultTenureUnit="years"
+      defaultCurrency="INR"
+    />
+  )
+}
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### As a Web Component
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+After `registerEmiCalculatorWebComponent()` runs (automatically called in `src/main.tsx`):
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```html
+<emi-calculator
+  amount="50000"
+  rate="8.5"
+  tenure="3"
+  tenure-unit="years"
+  currency="INR"
+></emi-calculator>
 ```
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+### Scripts
+
+- `npm run dev` — Start the Vite development server
+- `npm run build` — Type-check (`tsc -b`) and build for production
+- `npm run lint` — Run ESLint
+- `npm test` — Run unit tests (`tests/emi.test.ts`)
